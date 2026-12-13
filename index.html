@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>宇宙数字进化战</title><link rel="stylesheet" href="style.css"><link rel="preload" href="img/b0.webp" as="image"></head>
+<body><main id="game">
+<section id="field"><canvas id="world" aria-label="战场，可拖动和缩放"></canvas><div class="shade"></div></section>
+<header><div class="stats"><strong id="bank"><img src="img/ic0-1.webp"><span id="coins">0</span></strong><div id="rank">Lv. 1</div><span id="mult">重生 ×1</span></div>
+<nav><button id="book" data-i="book">数字图鉴</button><button id="free" data-i="map">自由选关</button><button id="sound" aria-label="音效" title="音效"></button><button id="pause" aria-label="暂停" title="暂停 (空格)"></button><button id="full" data-i="full" aria-label="全屏" title="全屏"></button></nav></header>
+<div class="plaque"><button id="title" title="战役进度与玩法说明"><span id="epoch">远古时代</span><span id="stage">第 1 / 100 关</span></button></div>
+<div id="meters"></div>
+<div id="notice" role="status"></div><div id="alarm" hidden></div>
+<div id="controls"><div class="group"><button id="minus" data-i="minus" title="缩小"></button><button id="fit" data-i="fit" title="全景"></button><button id="plus" data-i="plus" title="放大"></button></div>
+<div id="extras"></div>
+<div class="right"><button id="speed" data-i="speed">1×</button><button id="auto">自动招兵<i></i></button></div></div>
+<footer><div id="cards"></div><div class="sep"></div><div id="manage">
+<button id="up"><img src="img/ic1-0.webp"><span>升级</span></button>
+<button id="evo"><img src="img/ic1-1.webp"><span>时代进化</span></button>
+<button id="reb"><img src="img/ic1-2.webp"><span>重生</span></button>
+</div></footer>
+<div id="mask" hidden><article><div id="modalTop"><h2></h2><button id="close" aria-label="关闭" data-i="close"></button></div><section id="content"></section></article></div>
+</main><script src="engine.js"></script><script src="visual.js"></script><script src="ui.js"></script></body></html>
