@@ -41,11 +41,13 @@ function resize(){
 new ResizeObserver(resize).observe(canvas);
 function setupScene(){
  resize();zoom=1;center=800;fx=[];shake=flash=0;
- preload('b'+p.a);$('field').style.backgroundImage='url(img/b'+p.a+'.webp)';
- for(let i=0;i<5;i++)preload('u'+p.a+'-'+i);
+ preload('b'+art(p.a));$('field').style.backgroundImage='url(img/b'+art(p.a)+'.webp)';
  preload('ore');for(let i=0;i<6;i++)preload('f'+i);
- if(p.a)for(let j=0;j<4;j++)preload('walk'+p.a+'-'+j);
- if(!p.a)for(let i=0;i<8;i++)for(let j=0;j<4;j++)preload('a'+i+'-'+j)
+ for(const a of new Set([art(p.a),art(p.enemy)])){
+  for(let i=0;i<5;i++)preload('u'+a+'-'+i);
+  if(a)for(let j=0;j<4;j++)preload('walk'+a+'-'+j);
+  else for(let i=0;i<8;i++)for(let j=0;j<4;j++)preload('a'+i+'-'+j)
+ }
 }
 function initSound(){
  if(mute||ac?.state==='running')return;
@@ -118,7 +120,7 @@ function castle(b){
  ctx.save();ctx.translate(x,y);ctx.scale(1,!ratio?Math.max(.14,1-(1.65-state.ending)*1.4):1);
  if(b.flash>0)ctx.filter='brightness(1.7)';
  if(!ratio)ctx.filter='brightness(.31)';
- draw('u'+p.a+'-4',0,0,w,h,s,s<0);ctx.filter='none';
+ draw('u'+art(ageOf(s))+'-4',0,0,w,h,s,s<0);ctx.filter='none';
  if(ratio<.78){
   ctx.lineWidth=3;ctx.strokeStyle='#261610e0';
   for(let a=0;a<(ratio<.48?4:2);a++){
@@ -136,11 +138,12 @@ function castle(b){
 }
 function soldier(u){
  const {x,y,i,s}=u,active=u.attack>0||!i&&u.mode===1,phase=u.phase,t=state.time;
- const hover=p.a>=7&&(i===0||i===2&&p.a!==8||p.a===7);
+ const era=art(ageOf(s));
+ const hover=era>=7&&(i===0||i===2&&era!==8||era===7);
  const dead=u.h<=0,progress=dead?1-u.dead/.85:0;
  let height=[94,119,143,109][i],width=0,rot=0,lift=hover?18+6*Math.cos(phase*.32):0;
- let sprite='u'+p.a+'-'+i,dir=u.face||s;
- if(!p.a){
+ let sprite='u'+era+'-'+i,dir=u.face||s;
+ if(!era){
   let step=active?i?clamp(Math.floor((.5-u.attack)*9),0,3):Math.floor((u.work%.74)/.185):Math.floor(phase)%4;
   let frame='a'+(i*2+(active?1:0))+'-'+step;
   if((active||u.walk)&&atlas[frame]?.naturalWidth){
@@ -152,16 +155,16 @@ function soldier(u){
   }
  }else{
   if(i===1){
-    const seq=[0,1,2,1],frame='walk'+p.a+'-'+(active?3:seq[Math.floor(phase)%4]);
+    const seq=[0,1,2,1],frame='walk'+era+'-'+(active?3:seq[Math.floor(phase)%4]);
     if((u.walk||active)&&atlas[frame]?.naturalWidth)sprite=frame
   }
-  if(i===2||i===3&&p.a>=3&&p.a!==8||!i&&p.a>=6){
+  if(i===2||i===3&&era>=3&&era!==8||!i&&era>=6){
    let im=atlas[sprite];if(im?.naturalWidth){width=Math.min(i===0?107:183,height*im.width/im.height);height=Math.min(height,width*im.height/im.width)}
   }
   if(u.walk&&!hover){lift=Math.abs(Math.sin(phase))*4;rot=.034*Math.sin(phase)}
-  if(active&&range(i)<150)rot=i?.28*Math.sin(u.attack*7):.35*Math.sin(u.work*9)
+  if(active&&range(i,era)<150)rot=i?.28*Math.sin(u.attack*7):.35*Math.sin(u.work*9)
  }
- let kick=active&&i!==0&&p.a?Math.sin(Math.max(0,u.attack)*Math.PI*2)*(range(i)>150?-9:12):0;
+ let kick=active&&i!==0&&era?Math.sin(Math.max(0,u.attack)*Math.PI*2)*(range(i,era)>150?-9:12):0;
  const factor=clamp(V/S,.82,1.4);
  shade(x,y+1,(i===2?111:62)*factor,12);
  ctx.save();ctx.translate(x+dir*kick,y-lift+(u.walk?Math.sin(phase*1.54)*1.8:0));ctx.scale(dir*factor,factor);
@@ -169,10 +172,10 @@ function soldier(u){
  else ctx.rotate(rot);
  if(u.flash>0&&!dead){ctx.translate(-6,0);ctx.filter='brightness(1.8) saturate(.58)'}
  else if(u.slow>0||u.ice)ctx.filter='hue-rotate(172deg) brightness(1.32)';
- if(p.a>=8&&!dead){
-  ctx.shadowBlur=13;ctx.shadowColor=u.ice?'#3ecfff':p.a===8?['#83fdfd','#e7a844','#b066ff','#ff7830'][i]:'#91caff'
+ if(era>=8&&!dead){
+  ctx.shadowBlur=13;ctx.shadowColor=u.ice?'#3ecfff':era===8?['#83fdfd','#e7a844','#b066ff','#ff7830'][i]:'#91caff'
  }
- if(p.a===5&&i>=2&&active){
+ if(era===5&&i>=2&&active){
    let im=atlas[sprite],top=height*.48;
    if(im?.naturalWidth){
     ctx.drawImage(im,0,0,im.width,im.height*.48,-width*.5+kick,-height,width,top);
@@ -233,13 +236,14 @@ function particles(dt){
 }
 function render(dt){
  if(!W||!H)return;
- const b=state,t=b.time,sky=atlas['b'+p.a];
+ const b=state,t=b.time,sky=atlas['b'+art(p.a)];
  let dx=shake*(rnd()-.5),dy=shake*(rnd()-.5);
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  const baseline=H*(W/H<1?.725:.772);
  if(sky?.naturalWidth){
   let width=Math.max(W,H*1.33),h=H*1.04,pan=(800-center)*S*.34;
-  ctx.drawImage(sky,(W-width)*.5+pan-(zoom-1)*W*.19+dx,-.032*H-(zoom-1)*H*.14+dy,width+(zoom-1)*W*.38,h+(zoom-1)*H*.24)
+  if(p.a===8)ctx.filter="hue-rotate(75deg)";
+  ctx.drawImage(sky,(W-width)*.5+pan-(zoom-1)*W*.19+dx,-.032*H-(zoom-1)*H*.14+dy,width+(zoom-1)*W*.38,h+(zoom-1)*H*.24);ctx.filter="none"
  }
  if(p.a===12||p.a===9||p.a===13){
    let cx=W*(p.a===12?.535:.595)+(800-center)*S*.34,cy=H*(p.a===12?.334:.36);
